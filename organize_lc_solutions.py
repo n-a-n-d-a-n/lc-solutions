@@ -139,7 +139,7 @@ def main():
             manual_entries.append((num, path.name, lang))
             rows.append({
                 "num": num, "name": "(needs manual entry)", "difficulty": "?",
-                "topic": "uncategorized", "lang": lang, "file": path.name,
+                "topic": "uncategorized", "lang": lang, "file": path.relative_to(ROOT).as_posix(),
             })
             continue
 
@@ -151,7 +151,7 @@ def main():
             manual_entries.append((num, path.name, lang))
             rows.append({
                 "num": num, "name": info["title"], "difficulty": "?",
-                "topic": "uncategorized", "lang": lang, "file": path.name,
+                "topic": "uncategorized", "lang": lang, "file": path.relative_to(ROOT).as_posix(),
             })
             continue
 
@@ -159,7 +159,7 @@ def main():
             manual_entries.append((num, path.name, lang))
             rows.append({
                 "num": num, "name": info["title"], "difficulty": "?",
-                "topic": "uncategorized", "lang": lang, "file": path.name,
+                "topic": "uncategorized", "lang": lang, "file": path.relative_to(ROOT).as_posix(),
             })
             continue
 
@@ -179,7 +179,6 @@ def main():
 
         print(f"  #{num:<5} {title:<40} [{difficulty:<6}] -> {new_rel_path}")
 
-    write_readme(rows)
 
     if manual_entries:
         print(f"\n{len(manual_entries)} problems need manual entry (lookup failed):")
@@ -188,14 +187,18 @@ def main():
 
     if apply_moves:
         print(f"\nApplying {len(moves)} file moves...")
+        destinations = [dst for _, dst in moves]
+        if len(set(destinations)) != len(destinations) or any(dst.exists() for dst in destinations):
+            raise FileExistsError("A destination is already in use. Review file moves before applying them.")
         for src, dst in moves:
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.move(str(src), str(dst))
+        write_readme(rows)
         print("Done. Files reorganized into topic folders.")
     else:
         print(f"\nDry run only - {len(moves)} files would be moved.")
         print("Re-run with --apply to actually move them into topic folders.")
-        print("README.md has been written either way.")
+        print("The README and solution files were left untouched.")
 
 
 def write_readme(rows):
@@ -225,13 +228,19 @@ def write_readme(rows):
         name_cell = f"[{r['name']}]({link})" if link else r["name"]
         lines.append(
             f"| {r['num']} | {name_cell} | {r['difficulty']} | {r['topic']} | "
-            f"{r['lang']} | `{r['file']}` |"
+            f"{r['lang']} | [{Path(r['file']).name}]({r['file']}) |"
         )
 
     lines.append("\n---")
     lines.append("_README auto-generated from LeetCode's public API. "
                   "Re-run `organize_lc_solutions.py` after adding new solutions._")
 
+    readme = ROOT / "README.md"
+    marker = "<!---LeetCode Topics Start-->"
+    if readme.exists():
+        _, found, topics = readme.read_text(encoding="utf-8").partition(marker)
+        if found:
+            lines.extend(["", marker + topics])
     (ROOT / "README.md").write_text("\n".join(lines), encoding="utf-8")
     print(f"\nREADME.md written with {len(rows)} entries.")
 
