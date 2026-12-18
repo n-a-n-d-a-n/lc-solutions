@@ -111,8 +111,14 @@ def main():
     apply_moves = "--apply" in sys.argv
 
     files = []
-    for f in ROOT.rglob("*"):
-        if f.is_file() and f.suffix in LANG_EXT:
+    for folder, dirs, names in os.walk(ROOT):
+        base = Path(folder)
+        dirs[:] = [name for name in dirs if name not in {".git", "node_modules"}
+                   and not (base / name / "pyvenv.cfg").is_file()]
+        for name in names:
+            f = base / name
+            if f.suffix not in LANG_EXT or f.is_symlink():
+                continue
             m = re.match(r"^(\d+)", f.stem)
             if m:
                 files.append((int(m.group(1)), f))
@@ -184,6 +190,9 @@ def main():
         print(f"\n{len(manual_entries)} problems need manual entry (lookup failed):")
         for num, fname, lang in manual_entries:
             print(f"  #{num} - {fname}")
+
+    if apply_moves and manual_entries:
+        raise SystemExit("Incomplete metadata. Retry before moving files or replacing the README.")
 
     if apply_moves:
         print(f"\nApplying {len(moves)} file moves...")
