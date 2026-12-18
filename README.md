@@ -7,6 +7,17 @@ A collection of **142 solved problems** from LeetCode, covering data structures,
 - **By language:** CPP: 129 | JavaScript: 1 | Python: 9 | SQL: 3
 - **By difficulty:** Easy: 108 | Medium: 33 | Hard: 1
 
+## Using the index
+
+Search for a problem number or title, then open the **File** link to read the solution. The title links to the original LeetCode prompt.
+
+### Adding solutions
+
+1. Start the filename with the problem number, for example `1-two-sum.cpp`.
+2. In a virtual environment, install Requests with `python -m pip install requests`. Run `python organize_lc_solutions.py` to preview moves. This step queries LeetCode.
+3. Review the preview before running `python organize_lc_solutions.py --apply`. This moves files and regenerates the index. Review the diff and stage the intended changes.
+4. Run `python scripts/check_index.py` offline. It checks tracked solution paths, IDs, language labels and totals. Submit solutions on LeetCode to test their behavior.
+
 ## Problems
 
 | # | Problem | Difficulty | Topic | Language | File |

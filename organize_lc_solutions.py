@@ -1,7 +1,7 @@
-﻿"""
+﻿r"""
 organize_lc_solutions.py
 
-Run this INSIDE your local lc-solutions repo folder (C:\Projects\lc-solutions).
+Run from the repository root in a virtual environment.
 
 What it does:
 1. Scans all solution files anywhere in the repo (root + topic subfolders).
@@ -11,7 +11,7 @@ What it does:
 4. Generates a README.md with a full table: # | Name | Difficulty | Topic | Language | Link
 
 Requirements:
-    pip install requests --break-system-packages
+    python -m pip install requests
 
 Usage:
     python organize_lc_solutions.py            # dry run
@@ -29,7 +29,7 @@ from pathlib import Path
 try:
     import requests
 except ImportError:
-    print("Missing dependency. Run: pip install requests --break-system-packages")
+    print("Missing dependency. Run: python -m pip install requests")
     sys.exit(1)
 
 ROOT = Path(__file__).resolve().parent
@@ -215,11 +215,12 @@ def write_readme(rows):
         "covering data structures, algorithms, and SQL database problems.\n"
     )
     lines.append("## Stats\n")
-    lang_line = " | ".join(f"{k.upper()}: {v}" for k, v in sorted(by_lang_count.items()))
+    lang_line = " | ".join(f"{'JavaScript' if k == 'javascript' else 'CPP' if k == 'cpp' else k.title()}: {v}" for k, v in sorted(by_lang_count.items()))
     diff_line = " | ".join(f"{k}: {v}" for k, v in sorted(by_diff_count.items()) if k != "?")
     lines.append(f"- **By language:** {lang_line}")
     lines.append(f"- **By difficulty:** {diff_line}\n")
 
+    lines.append("## Using the index\n\nSearch for a problem number or title, then open the **File** link to read the solution. The title links to the original LeetCode prompt.\n\n### Adding solutions\n\n1. Start the filename with the problem number, for example `1-two-sum.cpp`.\n2. In a virtual environment, install Requests with `python -m pip install requests`. Run `python organize_lc_solutions.py` to preview moves. This step queries LeetCode.\n3. Review the preview before running `python organize_lc_solutions.py --apply`. This moves files and regenerates the index. Review the diff and stage the intended changes.\n4. Run `python scripts/check_index.py` offline. It checks tracked solution paths, IDs, language labels and totals. Submit solutions on LeetCode to test their behavior.\n")
     lines.append("## Problems\n")
     lines.append("| # | Problem | Difficulty | Topic | Language | File |")
     lines.append("|---|---------|------------|-------|----------|------|")
